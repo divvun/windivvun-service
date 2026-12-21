@@ -1,0 +1,167 @@
+# The WinDivvun installer. scripts/build-installer.ts fills in the version,
+# puts the two DLLs beside this file and runs outto.
+
+[package]
+id = "no.divvun.windivvun"
+name = "WinDivvun"
+version = "@VERSION@"
+publisher = "Universitetet i Tromsø - Norges arktiske universitet"
+url = "http://divvun.no/"
+support_url = "http://divvun.no/"
+# Windows on Arm runs the installer too, and gets a DLL of its own.
+architecture = "x64compatible"
+privileges = "admin"
+# Where 1.5.0 is, and the old spellers with it.
+default_dir = "#{pf}/WinDivvun"
+disable_dir_page = true
+# WinDivvun 1.5.0, made with Inno Setup. It is taken over rather than
+# uninstalled: its uninstaller would remove the spellers it registered with
+# Word and LibreOffice, which go on using the files it put there.
+legacy_inno_app_id = "41F71B6E-DE82-433D-8659-7E2D7C3B95E2"
+legacy_inno_mode = "adopt"
+
+[upgrade]
+policy = "overwrite"
+# Earlier versions. One that is still loaded goes at the next restart.
+prune = ["#{app}/versions"]
+
+# Each version has a folder of its own, so that one that is in use is never in
+# the way, and no program has to be closed. Programs that are checking spelling
+# go on with the version they have until they are closed.
+[reboot]
+policy = "never"
+restart_manager = false
+
+# Only the spell checking host loads the DLL, and it is always of the
+# architecture of Windows itself.
+[[files]]
+source = "x64/windivvun.dll"
+dest = "#{app}/versions/#{package.version}"
+overwrite = "always"
+arch = "x64"
+
+[[files]]
+source = "arm64/windivvun.dll"
+dest = "#{app}/versions/#{package.version}"
+overwrite = "always"
+arch = "arm64"
+
+# The host is sandboxed, and can read only what "ALL APPLICATION PACKAGES"
+# can, which %ProgramData% does not allow by itself. Program Files does. The
+# folder belongs to the proofing installers and to every program that uses
+# them, so nothing is put in it or taken out of it here.
+[[dirs]]
+path = "#{commonappdata}/Divvun/Proofing"
+permissions = [{ identity = "*S-1-15-2-1", access = "read_execute" }]
+
+[[registry]]
+root = "hklm"
+key = 'SOFTWARE\Classes\CLSID\{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}'
+uninstall = "remove_values"
+values = [
+    { name = "", type = "string", data = "WinDivvun Spell Checking Service" },
+    { name = "AppId", type = "string", data = "{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}" },
+]
+
+[[registry]]
+root = "hklm"
+key = 'SOFTWARE\Classes\CLSID\{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}\InProcServer32'
+uninstall = "remove_values"
+values = [
+    { name = "", type = "string", data = '#{app}\versions\#{package.version}\windivvun.dll' },
+    { name = "ThreadingModel", type = "string", data = "Both" },
+]
+
+[[registry]]
+root = "hklm"
+key = 'SOFTWARE\Classes\CLSID\{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}\Version'
+uninstall = "remove_values"
+values = [{ name = "", type = "string", data = "#{package.version}" }]
+
+[[registry]]
+root = "hklm"
+key = 'SOFTWARE\Microsoft\Spelling\Spellers\Divvun'
+uninstall = "remove_values"
+values = [{ name = "CLSID", type = "string", data = "{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}" }]
+
+# 32-bit programs look the provider up in their own part of the registry, and
+# then have the same host load it.
+[[registry]]
+root = "hklm"
+key = 'SOFTWARE\WOW6432Node\Microsoft\Spelling\Spellers\Divvun'
+uninstall = "remove_values"
+values = [{ name = "CLSID", type = "string", data = "{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}" }]
+
+# The 32-bit DLL 1.5.0 registered, which no host ever loads.
+[[retire]]
+name = "WinDivvun 1.5.0's 32-bit provider"
+registry_keys = ['HKLM\SOFTWARE\Classes\WOW6432Node\CLSID\{E45885BF-50CB-4F8F-9B19-95767EAF0F5C}']
+
+# The first versions of WinDivvun, made with NSIS, whose uninstaller would
+# remove the registration this one has just made. Their files go with 1.5.0's
+# below.
+[[retire]]
+name = "WinDivvun made with NSIS"
+registry_keys = [
+    'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{FB90E8B8-EBE5-51BC-9BDE-28535417088D}',
+    'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{FB90E8B8-EBE5-51BC-9BDE-28535417088D}',
+]
+
+# The DLLs of 1.5.0, and the DLL and uninstaller of the versions before it. One
+# that is still loaded stays, unused, until WinDivvun is next updated or is
+# uninstalled. spelli.exe and the two divvunspellmso.dll stay as well: Word uses
+# them for the old spellers, and the old spellers' installers run spelli.exe.
+[[run]]
+phase = "after_install"
+command = "#{sys}/cmd.exe"
+arguments = '/d /c del /f /q "#{app}\x86_64\windivvun.dll" "#{app}\i686\windivvun.dll" "#{app}\windivvun.dll" "#{app}\uninstall.exe"'
+wait = true
+show = "hidden"
+
+# As 1.5.0's uninstaller did, if it was here: takes the old spellers out of
+# Word and LibreOffice.
+[[run]]
+phase = "before_uninstall"
+command = "#{app}/i686/spelli.exe"
+arguments = "nuke"
+wait = true
+show = "hidden"
+
+[[run]]
+phase = "after_uninstall"
+command = "#{sys}/cmd.exe"
+arguments = '/d /c del /f /q "#{app}\i686\spelli.exe" "#{app}\i686\divvunspellmso.dll" "#{app}\i686\windivvun.dll" "#{app}\x86_64\divvunspellmso.dll" "#{app}\x86_64\windivvun.dll"'
+wait = true
+show = "hidden"
+
+# Without /s, rd leaves a folder that has anything in it, such as Spellers while
+# any old speller is installed.
+[[run]]
+phase = "after_uninstall"
+command = "#{sys}/cmd.exe"
+arguments = '/d /c rd "#{app}\i686" "#{app}\x86_64" "#{app}\Spellers" "#{app}"'
+wait = true
+show = "hidden"
+
+# outto removes the registry values it set, and leaves keys that were here
+# before it, which after 1.5.0 is all of them.
+[[run]]
+phase = "after_uninstall"
+command = "#{sys}/reg.exe"
+arguments = 'delete HKLM\SOFTWARE\Classes\CLSID\{E45885BF-50CB-4F8F-9B19-95767EAF0F5C} /f'
+wait = true
+show = "hidden"
+
+[[run]]
+phase = "after_uninstall"
+command = "#{sys}/reg.exe"
+arguments = 'delete HKLM\SOFTWARE\Microsoft\Spelling\Spellers\Divvun /f'
+wait = true
+show = "hidden"
+
+[[run]]
+phase = "after_uninstall"
+command = "#{sys}/reg.exe"
+arguments = 'delete HKLM\SOFTWARE\WOW6432Node\Microsoft\Spelling\Spellers\Divvun /f'
+wait = true
+show = "hidden"

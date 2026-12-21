@@ -1,0 +1,5 @@
+{
+  "fmt": { "semiColons": false, "include": ["scripts/"] },
+  "lint": { "include": ["scripts/"] },
+  "exclude": ["target/"]
+}
