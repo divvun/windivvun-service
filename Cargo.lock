@@ -507,7 +507,7 @@ dependencies = [
 [[package]]
 name = "divvun-runtime"
 version = "0.4.0"
-source = "git+https://github.com/divvun/divvun-runtime#388807a8551462670e33b27e85b9096c0d04f9bc"
+source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -542,7 +542,7 @@ dependencies = [
 [[package]]
 name = "divvun-runtime-macros"
 version = "0.4.0"
-source = "git+https://github.com/divvun/divvun-runtime#388807a8551462670e33b27e85b9096c0d04f9bc"
+source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1625,7 +1625,7 @@ dependencies = [
 [[package]]
 name = "syntax-highlight"
 version = "0.1.0"
-source = "git+https://github.com/divvun/divvun-runtime#388807a8551462670e33b27e85b9096c0d04f9bc"
+source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
 
 [[package]]
 name = "tempfile"
