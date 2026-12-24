@@ -472,7 +472,7 @@ dependencies = [
 [[package]]
 name = "divvun-fst"
 version = "1.0.0-beta.13"
-source = "git+https://github.com/divvun/divvunspell#cc8c04a344ab15d7eb9cc33e882f25e287a93788"
+source = "git+https://github.com/divvun/divvunspell#e1520dc502be4062e49d2e43d6ff6b1fc317fb0f"
 dependencies = [
  "box-format",
  "byteorder",
@@ -501,13 +501,14 @@ dependencies = [
  "unic-segment",
  "unic-ucd-category",
  "unic-ucd-common",
+ "unicode-normalization",
  "zip",
 ]
 
 [[package]]
 name = "divvun-runtime"
-version = "0.4.1"
-source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
+version = "0.4.2"
+source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -541,15 +542,15 @@ dependencies = [
 [[package]]
 name = "divvun-runtime-build-info"
 version = "0.0.0"
-source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
+source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
 dependencies = [
  "vergen-gitcl",
 ]
 
 [[package]]
 name = "divvun-runtime-macros"
-version = "0.4.1"
-source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
+version = "0.4.2"
+source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1735,6 +1736,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyvec"
+version = "1.13.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
 name = "tokio"
 version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2129,6 +2136,15 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "unicode-width"
