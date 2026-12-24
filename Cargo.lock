@@ -472,7 +472,7 @@ dependencies = [
 [[package]]
 name = "divvun-fst"
 version = "1.0.0-beta.13"
-source = "git+https://github.com/divvun/divvunspell#e64fc287228d6c90c01694687642994ec8b02f1e"
+source = "git+https://github.com/divvun/divvunspell#cc8c04a344ab15d7eb9cc33e882f25e287a93788"
 dependencies = [
  "box-format",
  "byteorder",
@@ -506,12 +506,13 @@ dependencies = [
 
 [[package]]
 name = "divvun-runtime"
-version = "0.4.0"
-source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
+version = "0.4.1"
+source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
 dependencies = [
  "async-stream",
  "async-trait",
  "divvun-fst",
+ "divvun-runtime-build-info",
  "divvun-runtime-macros",
  "facet",
  "fluent",
@@ -528,21 +529,27 @@ dependencies = [
  "serde",
  "serde_json",
  "slab",
- "syntax-highlight",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
  "unic-langid",
- "vergen-gitcl",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
 ]
 
 [[package]]
+name = "divvun-runtime-build-info"
+version = "0.0.0"
+source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
+dependencies = [
+ "vergen-gitcl",
+]
+
+[[package]]
 name = "divvun-runtime-macros"
-version = "0.4.0"
-source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
+version = "0.4.1"
+source = "git+https://github.com/divvun/divvun-runtime#85de2334f48fb566d871872f88557f99bceb8f93"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1621,11 +1628,6 @@ dependencies = [
  "quote",
  "unicode-ident",
 ]
-
-[[package]]
-name = "syntax-highlight"
-version = "0.1.0"
-source = "git+https://github.com/divvun/divvun-runtime#b9fb25581a44174dd7ac240600bfb3848c26c555"
 
 [[package]]
 name = "tempfile"

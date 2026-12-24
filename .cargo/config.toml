@@ -2,9 +2,3 @@
 # C runtime rather than counting on the redistributable being installed.
 [target.'cfg(all(windows, target_env = "msvc"))']
 rustflags = ["-Ctarget-feature=+crt-static"]
-
-# divvun-runtime's build script lists its dependencies with `cargo metadata`,
-# which fails with the flags cargo-xwin sets, and then the crate does not
-# compile. Given the list, it does not look.
-[env]
-VERGEN_CARGO_DEPENDENCIES = "not listed"
