@@ -16,9 +16,13 @@ It reads these, in this order. For any language, the first that has it wins:
 - Of a bundle, only the `speller` pipeline and the models it names are read. The grammar pipeline and its models never are.
 - A bundle is read into memory and closed, so an installer can replace it at any time. While text is being checked, what is installed is looked at again every two seconds, so updates and removals take effect in programs that are already open. A new language is offered to the next program that asks which there are.
 
-A language is offered by the tag Windows knows it by (`se.drb` is `se-NO`), with every region of the Sámi languages (`se-SE`, `se-Latn-FI`, ...), Kven's `fkv-NO`, and every tag the bundle declares in `drb.locales`.
+A language is offered by every tag Windows may ask for it by:
 
-A variant is a language of its own, by its own tag: `crk-Cans.drb` is `crk-Cans`, and `crk-x-macron.drb` is `crk-x-macron`. The table above holds for each variant by itself, so an old `crk-Cans.zhfst` goes on until there is a `crk-Cans.drb`, whatever `crk.drb` there is. A private-use variant also stands in for its language where nothing else is installed for it, as `et-x-plamk` does for `et-EE`.
+- One Windows knows, by the tag it has for it: `se.drb` is `se-NO`. Windows finds that itself from `se` and `se-Latn-NO`. The Sámi languages are offered in each of their countries.
+- Any other, by its bare tag and by that of its keyboard, which Windows keeps whole: `mhr.drb` is `mhr`, `mhr-Cyrl`, `mhr-RU` and `mhr-Cyrl-RU`. The scripts and regions are in [`src/tags.rs`](src/tags.rs). **A new keyboard that names another script or region needs it added there**, or declared in the bundle.
+- By every tag the bundle declares in `drb.locales`.
+
+A variant is a language of its own, by its own tag: `crk-Cans.drb` is `crk-Cans`, and `crk-x-macron.drb` is `crk-x-macron` and `crk-Latn-x-macron`. The table above holds for each variant by itself, so an old `crk-Cans.zhfst` goes on until there is a `crk-Cans.drb`, whatever `crk.drb` there is. A private-use variant also stands in for its language where nothing else is installed for it, as `et-x-plamk` does for `et-EE`.
 
 ## How Windows loads it
 
@@ -61,7 +65,7 @@ The spelling host exists only on real Windows, so before a release, on Windows 1
 5. Type Northern Sámi in Notepad and in Edge with that keyboard and language, and correct a word from the menu. Do the same in a 32-bit program.
 6. With Edge open and checking, install a newer `se` bundle with `--no-close-apps`. It must succeed, and the new words must be known within seconds.
 7. Uninstall the `se` bundle. `spellcheck.exe se-NO` must fall back to the old speller, or fail if there is none.
-8. Install `et-x-plamk`, and check `et-EE` and `et-x-plamk`. Install `crk`, and check `crk`, `crk-Cans` and `crk-x-macron`: `spellcheck.exe` with no arguments must list each. Add Plains Cree in syllabics to Windows' languages and type with it in Notepad, to see that Windows asks for `crk-Cans`.
+8. Install `et-x-plamk`, and check `et-EE` and `et-x-plamk`. Install `crk`, and check `crk`, `crk-Cans` and `crk-x-macron`: `spellcheck.exe` with no arguments must list each. Add the Plains Cree and a Võro keyboard and type with them in Notepad, to see that Windows asks for `crk-Latn`, `crk-Cans` and `vro-Latn`.
 9. Install only the old `se` speller and a bundle of another language, and check both.
 10. Install the next version while Edge is checking. It must not ask to close anything, and `versions` must hold only the new one after a restart.
 11. Uninstall WinDivvun. The bundles in `%ProgramData%\Divvun\Proofing` and the old spellers must be as they were.

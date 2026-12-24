@@ -1,20 +1,78 @@
 //! The language tags a speller serves.
 //!
 //! A bundle or an old speller is named for its language, `se.drb`, but
-//! Windows asks for the languages it knows itself, `se-NO`, by the exact tag.
-//! So each speller is registered under every tag Windows may ask for it by.
+//! Windows asks for a language by the tag it has for it. For one it knows,
+//! that is `se-NO`, which it finds itself from `se` or `se-Latn-NO`. For any
+//! other it is the tag of the user's keyboard, whole: `vro-Latn`,
+//! `mhr-Cyrl-RU`. So each speller is registered under every tag Windows may
+//! ask for it by.
 
-/// The languages that serve more regions than the one Windows gives them, and
-/// those regions. Windows resolves `se` to `se-NO` alone, and may name a
-/// region with a script or without one.
-const REGIONS: [(&str, &[&str]); 6] = [
+/// The regions a language serves besides the one Windows gives it. Windows
+/// resolves `se` to `se-NO` alone; the other languages are ones it does not
+/// know, whose keyboards name a region.
+const REGIONS: [(&str, &[&str]); 42] = [
+    ("aan", &["BR"]),
+    ("apu", &["BR"]),
+    ("bgs", &["US"]),
+    ("bla", &["US"]),
+    ("bwi", &["BR"]),
+    ("dag", &["GH"]),
+    ("esu", &["US"]),
+    ("fit", &["SE"]),
+    ("fkv", &["NO"]),
+    ("gur", &["US"]),
+    ("gvp", &["BR"]),
+    ("hdn", &["CA"]),
+    ("kio", &["US"]),
+    ("krl", &["FI"]),
+    ("lut", &["US"]),
+    ("mhr", &["RU"]),
+    ("mns", &["RU"]),
+    ("moe", &["CA", "US"]),
+    ("mpu", &["BR"]),
+    ("myu", &["BR"]),
+    ("pad", &["BR"]),
+    ("pur", &["BR"]),
+    ("rmn", &["SE"]),
     ("se", &["NO", "SE", "FI"]),
+    ("sjd", &["RU"]),
+    ("sje", &["SE"]),
+    ("sju", &["NO"]),
+    ("skf", &["BR"]),
     ("sma", &["NO", "SE", "FI"]),
+    ("smj", &["NO", "SE", "FI"]),
     ("smn", &["NO", "SE", "FI"]),
     ("sms", &["NO", "SE", "FI"]),
-    ("smj", &["NO", "SE", "FI"]),
-    ("fkv", &["NO"]),
+    ("tau", &["US"]),
+    ("tkl", &["US"]),
+    ("tqb", &["BR"]),
+    ("tqn", &["US"]),
+    ("txi", &["BR"]),
+    ("tyv", &["RU"]),
+    ("udu", &["US"]),
+    ("wac", &["US"]),
+    ("waw", &["BR"]),
+    ("wyr", &["BR"]),
 ];
+
+/// The languages whose main speller is in Cyrillic script, of those Windows
+/// does not know.
+const CYRILLIC: [&str; 22] = [
+    "bxr", "ckt", "evn", "kca", "khk", "kjh", "koi", "kpv", "mdf", "mhr", "mns", "mrj", "myv",
+    "nio", "rue", "sel", "sjd", "sjt", "tyv", "udm", "xal", "yrk",
+];
+
+/// The script of the main speller of `language`, as its keyboards name it.
+/// Quenya's is a transcription of its own, beside a speller in Latin script.
+fn script(language: &str) -> &'static str {
+    if CYRILLIC.iter().any(|l| same(l, language)) {
+        "Cyrl"
+    } else if same(language, "qya") {
+        "Latq"
+    } else {
+        "Latn"
+    }
+}
 
 /// The tags one speller serves.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -37,13 +95,21 @@ pub struct Served {
 /// another script does not, as none of its words are written the same.
 pub fn served(stem: &str, declared: &[String], resolve: impl Fn(&str) -> Option<String>) -> Served {
     let tag = stem.replace('_', "-");
+    let declared: Vec<String> = declared.iter().map(|tag| tag.replace('_', "-")).collect();
     let (mut own, mut stands_in) = match variant_of(&tag) {
-        Some(language) => (vec![tag.clone()], tags_of(language, &resolve)),
-        None => (tags_of(&tag, &resolve), Vec::new()),
+        Some(language) => {
+            let mut own = vec![tag.clone()];
+            if is_bare(language) && resolve(language).is_none() {
+                let variant = &tag[language.len()..];
+                own.push(format!("{language}-{}{variant}", script(language)));
+            }
+            (own, tags_of(language, &declared, &resolve))
+        }
+        None => (tags_of(&tag, &declared, &resolve), Vec::new()),
     };
     // Every bundle of a language may declare the same regions, and they are
     // the language's, not a variant's.
-    for declared in declared.iter().map(|tag| tag.replace('_', "-")) {
+    for declared in declared {
         if is_bare(&tag) || refines(&declared, &tag) {
             own.push(declared);
         } else {
@@ -77,26 +143,55 @@ fn refines(tag: &str, of: &str) -> bool {
 
 /// The tags of `tag`, which has no private-use part.
 ///
-/// For a language alone, they are the ones WinDivvun 1.5.0 registered: the
-/// one Windows knows it by, or `tag` itself if it knows none, and each of its
-/// [`REGIONS`], with a script and without.
+/// For a language alone, they are the one Windows knows it by, or `tag` itself
+/// and with its script if it knows none, and each of its regions, with its
+/// script and without. The regions are those of [`REGIONS`], and for a
+/// language Windows does not know those that are `declared` too.
 ///
 /// Any other tag is itself. Windows may resolve one it does not know by
 /// leaving parts of it out, `nn-Runr` to `nn-NO`, which is another language.
-fn tags_of(tag: &str, resolve: impl Fn(&str) -> Option<String>) -> Vec<String> {
+fn tags_of(
+    tag: &str,
+    declared: &[String],
+    resolve: impl Fn(&str) -> Option<String>,
+) -> Vec<String> {
     let resolved = resolve(tag);
     if !is_bare(tag) {
         let refined = resolved.filter(|resolved| refines(resolved, tag));
         return [tag.to_string()].into_iter().chain(refined).collect();
     }
-    let mut tags = vec![resolved.unwrap_or_else(|| tag.to_string())];
-    for (_, regions) in REGIONS.iter().filter(|(language, _)| same(language, tag)) {
-        for region in *regions {
-            tags.push(format!("{tag}-Latn-{region}"));
-            tags.push(format!("{tag}-{region}"));
+
+    let script = script(tag);
+    let mut regions: Vec<&str> = REGIONS
+        .iter()
+        .filter(|(language, _)| same(language, tag))
+        .flat_map(|(_, regions)| *regions)
+        .copied()
+        .collect();
+    let mut tags = match resolved {
+        Some(resolved) => vec![resolved],
+        None => {
+            regions.extend(declared.iter().filter_map(|declared| region(declared, tag)));
+            vec![tag.to_string(), format!("{tag}-{script}")]
         }
+    };
+    for region in regions {
+        tags.push(format!("{tag}-{script}-{region}"));
+        tags.push(format!("{tag}-{region}"));
     }
     tags
+}
+
+/// The region of `tag`, if it is `language` in a region and no more:
+/// `RU` of `mhr-RU`.
+fn region<'a>(tag: &'a str, language: &str) -> Option<&'a str> {
+    let (of, region) = tag.split_once('-')?;
+    let is_region = match region.len() {
+        2 => region.bytes().all(|b| b.is_ascii_alphabetic()),
+        3 => region.bytes().all(|b| b.is_ascii_digit()),
+        _ => false,
+    };
+    (same(of, language) && is_region).then_some(region)
 }
 
 /// `tags` without the ones that repeat, or are in `taken`, in any case.
@@ -169,7 +264,7 @@ pub(crate) mod tests {
             ]
         );
         assert_eq!(own("kl"), ["kl-GL"]);
-        assert_eq!(own("crk"), ["crk"]);
+        assert_eq!(own("vro")[0], "vro");
     }
 
     /// These regions have no speller of their own: their language's serves
@@ -180,6 +275,45 @@ pub(crate) mod tests {
             assert!(own("smj").contains(&region.to_string()), "{region}");
         }
         assert!(own("fkv").contains(&"fkv-NO".to_string()));
+    }
+
+    /// The tags our keyboards have in Windows, which it asks for the speller
+    /// of a language it does not know by, whole.
+    #[test]
+    fn a_language_windows_does_not_know_is_found_by_its_keyboards_tag() {
+        for (stem, keyboard) in [
+            ("aan", "aan-Latn-BR"),
+            ("crk", "crk-Latn"),
+            ("crk-Cans", "crk-Cans"),
+            ("crk-x-macron", "crk-Latn-x-macron"),
+            ("fkv", "fkv-Latn-NO"),
+            ("mdf", "mdf-Cyrl"),
+            ("mhr", "mhr-Cyrl-RU"),
+            ("moe", "moe-Latn-CA"),
+            ("moe", "moe-Latn-US"),
+            ("sjd", "sjd-Cyrl-RU"),
+            ("vro", "vro-Latn"),
+            ("yrk", "yrk-Cyrl"),
+        ] {
+            let served = served(stem, &[], windows);
+            assert!(served.own.contains(&keyboard.to_string()), "{keyboard}");
+        }
+    }
+
+    #[test]
+    fn a_region_a_bundle_declares_is_offered_with_its_script() {
+        let declared = ["udm-RU", "udm-Latn", "olo-FI"].map(String::from);
+        assert_eq!(
+            served("udm", &declared, windows).own,
+            [
+                "udm",
+                "udm-Cyrl",
+                "udm-Cyrl-RU",
+                "udm-RU",
+                "udm-Latn",
+                "olo-FI"
+            ]
+        );
     }
 
     /// The stand-in for Windows drops the script it does not know, as Windows
@@ -205,12 +339,10 @@ pub(crate) mod tests {
     fn a_region_a_variant_declares_is_its_languages_first() {
         let declared = ["fkv-NO"].map(String::from);
         let served = |stem| super::served(stem, &declared, windows);
-        assert_eq!(served("fkv").own, ["fkv", "fkv-Latn-NO", "fkv-NO"]);
-        assert_eq!(served("fkv-x-Jok").own, ["fkv-x-Jok"]);
-        assert_eq!(
-            served("fkv-x-Jok").stands_in,
-            ["fkv", "fkv-Latn-NO", "fkv-NO"]
-        );
+        let language = ["fkv", "fkv-Latn", "fkv-Latn-NO", "fkv-NO"];
+        assert_eq!(served("fkv").own, language);
+        assert_eq!(served("fkv-x-Jok").own, ["fkv-x-Jok", "fkv-Latn-x-Jok"]);
+        assert_eq!(served("fkv-x-Jok").stands_in, language);
     }
 
     /// Windows asks for specific languages, never neutral ones, so `se` is
@@ -226,7 +358,10 @@ pub(crate) mod tests {
         let declared = ["fo-FO", "fo_DK"].map(String::from);
         assert_eq!(served("fo", &declared, windows).own, ["fo-FO", "fo-DK"]);
         let declared = ["sjd-RU"].map(String::from);
-        assert_eq!(served("sjd", &declared, windows).own, ["sjd", "sjd-RU"]);
+        assert_eq!(
+            served("sjd", &declared, windows).own,
+            ["sjd", "sjd-Cyrl", "sjd-Cyrl-RU", "sjd-RU"]
+        );
     }
 
     #[test]
@@ -239,8 +374,8 @@ pub(crate) mod tests {
     #[test]
     fn a_variant_of_a_language_windows_does_not_know_stands_in_for_its_bare_tag() {
         let served = served("rmu-x-testing", &[], windows);
-        assert_eq!(served.own, ["rmu-x-testing"]);
-        assert_eq!(served.stands_in, ["rmu"]);
+        assert_eq!(served.own, ["rmu-x-testing", "rmu-Latn-x-testing"]);
+        assert_eq!(served.stands_in, ["rmu", "rmu-Latn"]);
     }
 
     #[test]

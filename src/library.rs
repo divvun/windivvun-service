@@ -438,7 +438,7 @@ pub(crate) mod tests {
             "AppData/Local/Programs/WinDivvun/Spellers/crk/crk.bhfst",
             old_speller("tact"),
         );
-        assert_eq!(machine.languages(), ["crk"]);
+        assert_eq!(machine.languages(), ["crk", "crk-Latn"]);
         assert_eq!(machine.knows("crk", &WORDS), ["tact"]);
     }
 
@@ -501,11 +501,18 @@ pub(crate) mod tests {
         };
         let words = ["cat", "tack", "tact", "act", "at", "tat"];
         let knows = |tag| machine.knows(tag, &words);
+        let languages = [
+            "crk",
+            "crk-Cans",
+            "crk-Latn",
+            "crk-Latn-x-macron",
+            "crk-x-macron",
+        ];
 
         old("crk", "cat");
         old("crk-Cans", "tack");
         old("crk-x-macron", "tact");
-        assert_eq!(machine.languages(), ["crk", "crk-Cans", "crk-x-macron"]);
+        assert_eq!(machine.languages(), languages);
         assert_eq!(knows("crk"), ["cat"]);
         assert_eq!(knows("crk-Cans"), ["tack"]);
         assert_eq!(knows("crk-x-macron"), ["tact"]);
@@ -521,7 +528,7 @@ pub(crate) mod tests {
         assert_eq!(knows("crk-x-macron"), ["tact"]);
         new("crk-x-macron", "tat");
         assert_eq!(knows("crk-x-macron"), ["tat"]);
-        assert_eq!(machine.languages(), ["crk", "crk-Cans", "crk-x-macron"]);
+        assert_eq!(machine.languages(), languages);
 
         // One that cannot be read gives way to its own old speller.
         machine.install("ProgramData/Divvun/Proofing/crk-Cans.drb", "not a bundle");
