@@ -472,7 +472,7 @@ dependencies = [
 [[package]]
 name = "divvun-fst"
 version = "1.0.0-beta.13"
-source = "git+https://github.com/divvun/divvunspell#e1520dc502be4062e49d2e43d6ff6b1fc317fb0f"
+source = "git+https://github.com/divvun/divvunspell#ade9dc31174fcbd51e18e5d4ca39ebde83561406"
 dependencies = [
  "box-format",
  "byteorder",
@@ -507,8 +507,8 @@ dependencies = [
 
 [[package]]
 name = "divvun-runtime"
-version = "0.4.2"
-source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
+version = "0.4.4"
+source = "git+https://github.com/divvun/divvun-runtime#0d6abb526d56d555cc4cefc0cb5558cf25fae9d4"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -542,15 +542,15 @@ dependencies = [
 [[package]]
 name = "divvun-runtime-build-info"
 version = "0.0.0"
-source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
+source = "git+https://github.com/divvun/divvun-runtime#0d6abb526d56d555cc4cefc0cb5558cf25fae9d4"
 dependencies = [
  "vergen-gitcl",
 ]
 
 [[package]]
 name = "divvun-runtime-macros"
-version = "0.4.2"
-source = "git+https://github.com/divvun/divvun-runtime#8e41007bbdbdaaf65bf18223c306d356cddb5937"
+version = "0.4.4"
+source = "git+https://github.com/divvun/divvun-runtime#0d6abb526d56d555cc4cefc0cb5558cf25fae9d4"
 dependencies = [
  "proc-macro2",
  "quote",
